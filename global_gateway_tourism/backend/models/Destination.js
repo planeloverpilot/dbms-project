@@ -24,6 +24,14 @@ const Destination = sequelize.define('Destination', {
   ClimateType: {
     type: DataTypes.STRING(100),
   },
+  AdminID: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'Users',
+      key: 'UserID',
+    },
+  },
 }, {
   tableName: 'Destinations',
   timestamps: false,

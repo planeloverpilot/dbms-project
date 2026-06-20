@@ -1,4 +1,4 @@
-const { Review, Tour, User, Booking } = require('../models');
+const { Review, Tour, User, Booking, ReviewReaction } = require('../models');
 
 exports.getTourReviews = async (req, res) => {
   try {
@@ -62,16 +62,70 @@ exports.createReview = async (req, res) => {
 
 exports.deleteReview = async (req, res) => {
   try {
-    const review = await Review.findByPk(req.params.id);
+    const review = await Review.findByPk(req.params.id, { include: [Tour] });
     if (!review) return res.status(404).json({ success: false, message: 'Review not found' });
     
-    // Only admin or the author can delete
-    if (review.UserID !== req.user.id && req.user.role !== 'Admin') {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
+    // Only author or the host admin can delete
+    const isAuthor = review.UserID === req.user.id;
+    const isHostAdmin = req.user.role === 'Admin' && review.Tour && review.Tour.HostID === req.user.id;
+    
+    if (!isAuthor && !isHostAdmin) {
+      return res.status(403).json({ success: false, message: 'Not authorized to delete this review' });
     }
 
     await review.destroy();
     res.status(200).json({ success: true, data: {} });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.toggleReaction = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { type } = req.body; // 'LIKE' or 'DISLIKE'
+    
+    if (type !== 'LIKE' && type !== 'DISLIKE') {
+      return res.status(400).json({ success: false, message: 'Invalid reaction type' });
+    }
+
+    const review = await Review.findByPk(id);
+    if (!review) return res.status(404).json({ success: false, message: 'Review not found' });
+
+    const existingReaction = await ReviewReaction.findOne({
+      where: { UserID: req.user.id, ReviewID: id }
+    });
+
+    if (existingReaction) {
+      if (existingReaction.ReactionType === type) {
+        // Toggle off
+        await existingReaction.destroy();
+        if (type === 'LIKE') await review.decrement('LikesCount');
+        else await review.decrement('DislikesCount');
+      } else {
+        // Switch reaction
+        await existingReaction.update({ ReactionType: type });
+        if (type === 'LIKE') {
+          await review.increment('LikesCount');
+          await review.decrement('DislikesCount');
+        } else {
+          await review.decrement('LikesCount');
+          await review.increment('DislikesCount');
+        }
+      }
+    } else {
+      // New reaction
+      await ReviewReaction.create({
+        UserID: req.user.id,
+        ReviewID: id,
+        ReactionType: type
+      });
+      if (type === 'LIKE') await review.increment('LikesCount');
+      else await review.increment('DislikesCount');
+    }
+
+    await review.reload();
+    res.status(200).json({ success: true, data: { LikesCount: review.LikesCount, DislikesCount: review.DislikesCount } });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

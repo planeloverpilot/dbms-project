@@ -4,15 +4,18 @@ const { Op } = require('sequelize');
 
 exports.getDestinations = async (req, res) => {
   try {
-    const { page = 1, limit = 10, search } = req.query;
+    const { page = 1, limit = 10, search, adminId } = req.query;
     
     // Pagination
     const offset = (page - 1) * limit;
 
     // Searching
     let whereClause = {};
+    if (adminId) whereClause.AdminID = adminId;
+    
     if (search) {
       whereClause = {
+        ...whereClause,
         [Op.or]: [
           { CityName: { [Op.like]: `%${search}%` } },
           { Country: { [Op.like]: `%${search}%` } }
@@ -53,7 +56,10 @@ exports.getDestination = async (req, res) => {
 
 exports.createDestination = async (req, res) => {
   try {
-    const destination = await Destination.create(req.body);
+    const destination = await Destination.create({
+      ...req.body,
+      AdminID: req.user.id
+    });
     res.status(201).json({ success: true, data: destination });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -64,6 +70,9 @@ exports.updateDestination = async (req, res) => {
   try {
     const destination = await Destination.findByPk(req.params.id);
     if (!destination) return res.status(404).json({ success: false, message: 'Destination not found' });
+    if (destination.AdminID && destination.AdminID !== req.user.id) {
+      return res.status(403).json({ success: false, message: 'Not authorized to update this destination' });
+    }
     await destination.update(req.body);
     res.status(200).json({ success: true, data: destination });
   } catch (error) {
@@ -75,6 +84,9 @@ exports.deleteDestination = async (req, res) => {
   try {
     const destination = await Destination.findByPk(req.params.id);
     if (!destination) return res.status(404).json({ success: false, message: 'Destination not found' });
+    if (destination.AdminID && destination.AdminID !== req.user.id) {
+      return res.status(403).json({ success: false, message: 'Not authorized to delete this destination' });
+    }
     await destination.destroy();
     res.status(200).json({ success: true, data: {} });
   } catch (error) {

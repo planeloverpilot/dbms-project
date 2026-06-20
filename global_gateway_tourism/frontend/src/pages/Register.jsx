@@ -67,6 +67,16 @@ const Register = () => {
               />
               {errors.Password && <span className="text-red-500 text-xs">Password must be at least 6 characters</span>}
             </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Account Type</label>
+              <select
+                {...register('AccountRole')}
+                className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm mt-1"
+              >
+                <option value="Customer">Customer</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
           </div>
 
           <div>

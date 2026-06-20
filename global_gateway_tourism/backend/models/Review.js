@@ -40,6 +40,14 @@ const Review = sequelize.define('Review', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+  LikesCount: {
+    type: DataTypes.INTEGER,
+    defaultValue: 0,
+  },
+  DislikesCount: {
+    type: DataTypes.INTEGER,
+    defaultValue: 0,
+  },
 }, {
   tableName: 'Reviews',
   timestamps: false,

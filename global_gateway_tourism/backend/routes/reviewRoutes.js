@@ -1,5 +1,5 @@
 const express = require('express');
-const { getTourReviews, createReview, deleteReview } = require('../controllers/reviewController');
+const { getTourReviews, createReview, deleteReview, toggleReaction } = require('../controllers/reviewController');
 const { protect } = require('../middlewares/authMiddleware');
 
 const router = express.Router({ mergeParams: true });
@@ -11,5 +11,8 @@ router.route('/')
 
 router.route('/:id')
   .delete(protect, deleteReview);
+
+router.route('/:id/react')
+  .post(protect, toggleReaction);
 
 module.exports = router;

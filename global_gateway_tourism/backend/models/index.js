@@ -5,8 +5,17 @@ const Tour = require('./Tour');
 const Booking = require('./Booking');
 const Payment = require('./Payment');
 const Review = require('./Review');
+const ReviewReaction = require('./ReviewReaction');
 
 // Define Relationships
+
+// User - Tour (Host) (1:N)
+User.hasMany(Tour, { foreignKey: 'HostID', as: 'HostedTours', onDelete: 'SET NULL' });
+Tour.belongsTo(User, { foreignKey: 'HostID', as: 'Host' });
+
+// User - Destination (Admin) (1:N)
+User.hasMany(Destination, { foreignKey: 'AdminID', onDelete: 'SET NULL' });
+Destination.belongsTo(User, { foreignKey: 'AdminID' });
 
 // Destination - Tour (1:N)
 Destination.hasMany(Tour, { foreignKey: 'DestinationID', onDelete: 'SET NULL' });
@@ -32,6 +41,14 @@ Review.belongsTo(User, { foreignKey: 'UserID' });
 Tour.hasMany(Review, { foreignKey: 'TourID', onDelete: 'CASCADE' });
 Review.belongsTo(Tour, { foreignKey: 'TourID' });
 
+// User - ReviewReaction (1:N)
+User.hasMany(ReviewReaction, { foreignKey: 'UserID', onDelete: 'CASCADE' });
+ReviewReaction.belongsTo(User, { foreignKey: 'UserID' });
+
+// Review - ReviewReaction (1:N)
+Review.hasMany(ReviewReaction, { foreignKey: 'ReviewID', onDelete: 'CASCADE' });
+ReviewReaction.belongsTo(Review, { foreignKey: 'ReviewID' });
+
 module.exports = {
   sequelize,
   User,
@@ -39,5 +56,6 @@ module.exports = {
   Tour,
   Booking,
   Payment,
-  Review
+  Review,
+  ReviewReaction
 };

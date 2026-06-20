@@ -25,7 +25,7 @@ exports.register = async (req, res) => {
       EmailAddress,
       PasswordHash,
       PhoneNumber,
-      AccountRole: 'Customer'
+      AccountRole: AccountRole || 'Customer'
     });
 
     res.status(201).json({

@@ -152,7 +152,7 @@ const Bookings = () => {
                       {booking.NumberOfPeople}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-gray-300">
-                      ${booking.TotalAmount}
+                      ₹{booking.TotalAmount}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
@@ -210,7 +210,7 @@ const Bookings = () => {
               
               <div className="bg-gray-50 dark:bg-gray-700 rounded-md p-4 mb-6">
                 <p className="text-sm text-gray-600 dark:text-gray-300">Tour: <strong>{selectedBooking.Tour?.TourTitle}</strong></p>
-                <p className="text-sm text-gray-600 dark:text-gray-300">Amount Due: <strong className="text-lg text-gray-900 dark:text-white">${selectedBooking.TotalAmount}</strong></p>
+                <p className="text-sm text-gray-600 dark:text-gray-300">Amount Due: <strong className="text-lg text-gray-900 dark:text-white">₹{selectedBooking.TotalAmount}</strong></p>
               </div>
 
               <form onSubmit={handlePayment} className="space-y-4">
@@ -243,7 +243,7 @@ const Bookings = () => {
                   disabled={paymentLoading}
                   className="w-full bg-primary-600 text-white py-2 mt-4 rounded-md hover:bg-primary-700 transition-colors disabled:opacity-50"
                 >
-                  {paymentLoading ? 'Processing...' : `Pay $${selectedBooking.TotalAmount}`}
+                  {paymentLoading ? 'Processing...' : `Pay ₹${selectedBooking.TotalAmount}`}
                 </button>
               </form>
             </div>

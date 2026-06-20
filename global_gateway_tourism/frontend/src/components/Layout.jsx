@@ -50,9 +50,9 @@ const Layout = ({ children }) => {
               <Link
                 key={item.name}
                 to={item.href}
-                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 ${
                   isActive 
-                    ? 'bg-primary-50 dark:bg-gray-700 text-primary-600 dark:text-white' 
+                    ? 'bg-primary-50 dark:bg-gray-700 text-primary-600 dark:text-white shadow-sm' 
                     : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -74,12 +74,12 @@ const Layout = ({ children }) => {
           
           <div className="flex-1 flex justify-end items-center gap-4">
             <button onClick={toggleDarkMode} className="p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-              {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              {isDarkMode ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
             </button>
             {user ? (
-              <div className="h-8 w-8 rounded-full bg-primary-600 text-white flex items-center justify-center font-bold" title={user.FullName}>
+              <Link to="/settings" className="h-8 w-8 rounded-full bg-primary-600 text-white flex items-center justify-center font-bold hover:bg-primary-700 hover:scale-105 transition-all shadow-sm" title={`${user.FullName} - Settings`}>
                 {user.AccountRole === 'Admin' ? 'A' : 'U'}
-              </div>
+              </Link>
             ) : (
               <Link to="/login" className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
                 Sign In

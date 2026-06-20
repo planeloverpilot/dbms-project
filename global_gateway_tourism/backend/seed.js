@@ -6,11 +6,11 @@ const seedDB = async () => {
     console.log('Seeding database...');
     
     // Create an Admin User
-    const adminExists = await User.findOne({ where: { EmailAddress: 'admin@globalgateway.com' } });
-    if (!adminExists) {
+    let admin = await User.findOne({ where: { EmailAddress: 'admin@globalgateway.com' } });
+    if (!admin) {
       const salt = await bcrypt.genSalt(10);
       const PasswordHash = await bcrypt.hash('admin123', salt);
-      await User.create({
+      admin = await User.create({
         FullName: 'System Admin',
         EmailAddress: 'admin@globalgateway.com',
         PasswordHash,
@@ -44,6 +44,7 @@ const seedDB = async () => {
 
     // Create Tours
     await Tour.create({
+      HostID: admin.UserID,
       DestinationID: dest1.DestinationID,
       TourTitle: 'Tokyo Neon & Temples',
       Description: 'A 7-day deep dive into the electric city of Tokyo and ancient Kyoto.',
@@ -53,6 +54,7 @@ const seedDB = async () => {
     });
 
     await Tour.create({
+      HostID: admin.UserID,
       DestinationID: dest2.DestinationID,
       TourTitle: 'Swiss Alps Adventure',
       Description: 'Hike through the breathtaking Swiss Alps, enjoying fondue and scenic train rides.',
@@ -62,6 +64,7 @@ const seedDB = async () => {
     });
 
     await Tour.create({
+      HostID: admin.UserID,
       DestinationID: dest3.DestinationID,
       TourTitle: 'Mysteries of the Pharaohs',
       Description: 'A 5-day guided tour of the Great Pyramids and the Sphinx.',

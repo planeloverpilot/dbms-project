@@ -10,7 +10,7 @@ const AdminDestinations = () => {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
   const getAuthHeaders = () => ({
     headers: { Authorization: `Bearer ${token}` }
@@ -24,7 +24,7 @@ const AdminDestinations = () => {
   const fetchDestinations = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`http://localhost:5000/api/v1/destinations?page=${page}&limit=5&search=${search}`);
+      const res = await axios.get(`http://localhost:5000/api/v1/destinations?page=${page}&limit=5&search=${search}&adminId=${user?.UserID || ''}`);
       setDestinations(res.data.data);
       setTotalPages(res.data.pagination.totalPages || 1);
     } catch (err) {
@@ -82,7 +82,7 @@ const AdminDestinations = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Manage Destinations</h1>
-        <button onClick={openCreateModal} className="flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition-colors">
+        <button onClick={openCreateModal} className="flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition-all duration-200 hover:scale-105 active:scale-95 shadow hover:shadow-md">
           <Plus className="h-4 w-4" /> Add Destination
         </button>
       </div>
@@ -123,12 +123,16 @@ const AdminDestinations = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{dest.Country}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{dest.ClimateType}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <button onClick={() => openEditModal(dest)} className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 mr-4">
-                        <Edit2 className="h-4 w-4 inline" />
-                      </button>
-                      <button onClick={() => handleDelete(dest.DestinationID)} className="text-red-600 hover:text-red-900 dark:text-red-400">
-                        <Trash2 className="h-4 w-4 inline" />
-                      </button>
+                      {(!dest.AdminID || dest.AdminID === user?.UserID) && (
+                        <>
+                          <button onClick={() => openEditModal(dest)} className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 mr-4 transition-transform hover:scale-125 active:scale-90 inline-block">
+                            <Edit2 className="h-4 w-4 inline" />
+                          </button>
+                          <button onClick={() => handleDelete(dest.DestinationID)} className="text-red-600 hover:text-red-900 dark:text-red-400 transition-transform hover:scale-125 active:scale-90 inline-block">
+                            <Trash2 className="h-4 w-4 inline" />
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -186,10 +190,10 @@ const AdminDestinations = () => {
                   </div>
                 </div>
                 <div className="bg-gray-50 dark:bg-gray-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                  <button type="submit" className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                  <button type="submit" className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-transform duration-200 hover:scale-[1.02] active:scale-95">
                     {isEditing ? 'Save Changes' : 'Create'}
                   </button>
-                  <button type="button" onClick={() => setIsModalOpen(false)} className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-800 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                  <button type="button" onClick={() => setIsModalOpen(false)} className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-800 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-transform duration-200 hover:scale-[1.02] active:scale-95">
                     Cancel
                   </button>
                 </div>
